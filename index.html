@@ -307,10 +307,90 @@
       animation-duration: 0.01ms !important;
     }
   }
+
+  /* ---------- دروازهٔ رمز ---------- */
+  .page { display: none; }
+
+  .gate {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .gate-card {
+    width: 100%;
+    max-width: 340px;
+    padding: clamp(1.2rem, 3vh, 1.8rem);
+    text-align: center;
+    border: 1px solid rgba(200, 164, 92, 0.3);
+    border-radius: 3px;
+    background: linear-gradient(180deg, rgba(11, 42, 36, 0.96), rgba(5, 20, 17, 0.98));
+    box-shadow: 0 45px 100px -40px #000, inset 0 1px 0 rgba(231, 206, 150, 0.09);
+  }
+
+  .gate-title {
+    margin: 0 0 clamp(0.8rem, 2vh, 1.1rem);
+    font-size: clamp(0.95rem, 2.2vh, 1.1rem);
+    font-weight: 600;
+    color: var(--gold-bright);
+  }
+
+  .gate-input {
+    width: 100%;
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 0.7rem;
+    font-family: inherit;
+    font-size: 0.95rem;
+    text-align: center;
+    letter-spacing: 0.2em;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(200, 164, 92, 0.3);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  .gate-input:focus { border-color: var(--gold-bright); }
+
+  .gate-btn {
+    width: 100%;
+    padding: 0.55rem 0.8rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--jade-950);
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  .gate-btn:hover { filter: brightness(1.06); }
+
+  .gate-error {
+    min-height: 1.1rem;
+    margin-top: 0.6rem;
+    font-size: 0.78rem;
+    color: #E06A6A;
+  }
 </style>
 </head>
 <body>
-<main class="page">
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <h2 class="gate-title">رمز مدیریتی خود را وارد کنید</h2>
+    <input type="password" class="gate-input" id="gate-input" autocomplete="off" inputmode="numeric" aria-label="رمز مدیریتی">
+    <button type="button" class="gate-btn" id="gate-btn">ورود</button>
+    <div class="gate-error" id="gate-error" role="alert"></div>
+  </div>
+</div>
+
+<main class="page" id="page">
 
   <header class="masthead">
     <svg class="shamsa" viewBox="0 0 100 100" fill="none" aria-hidden="true">
@@ -444,5 +524,43 @@
   </section>
 
 </main>
+
+<script>
+  (function () {
+    var CODE = "3071";
+    var gate = document.getElementById("gate");
+    var page = document.getElementById("page");
+    var input = document.getElementById("gate-input");
+    var button = document.getElementById("gate-btn");
+    var error = document.getElementById("gate-error");
+
+    function unlock() {
+      gate.remove();
+      page.style.display = "block";
+    }
+
+    function attempt() {
+      if (input.value.trim() === CODE) {
+        unlock();
+      } else {
+        error.textContent = "رمز نادرست است. دوباره تلاش کنید.";
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    button.addEventListener("click", attempt);
+
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") attempt();
+    });
+
+    input.addEventListener("input", function () {
+      error.textContent = "";
+    });
+
+    input.focus();
+  })();
+</script>
 </body>
 </html>
